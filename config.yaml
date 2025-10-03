@@ -1,0 +1,126 @@
+# 투수 운동학 분석 및 경기 예측 프로젝트 설정
+
+# 프로젝트 기본 정보
+project:
+  name: "pitcher_kinematic_analysis"
+  version: "0.1.0"
+  description: "선발 투수의 운동학적 정보 분석을 통한 경기 결과 예측"
+
+# 데이터 경로
+paths:
+  raw_videos: "data/raw/lotte21/"  # 원본 중계영상
+  processed_videos: "data/processed/videos/"
+  extracted_frames: "data/processed/frames/"
+  pose_data: "data/processed/pose_data/"
+  features: "data/processed/features/"
+  models: "models/"
+  outputs: "outputs/"
+  logs: "logs/"
+
+# 비디오 처리 설정
+video_processing:
+  target_fps: 30  # 분석할 프레임레이트
+  frame_width: 1920
+  frame_height: 1080
+  extract_pitch_only: true  # 투구 동작만 추출
+  buffer_frames_before: 30  # 투구 전 버퍼 프레임 수
+  buffer_frames_after: 30  # 투구 후 버퍼 프레임 수
+
+# 포즈 추정 설정
+pose_estimation:
+  model: "mediapipe"  # mediapipe, openpose, or custom
+  confidence_threshold: 0.5
+  tracking_confidence: 0.5
+  model_complexity: 2  # 0: Lite, 1: Full, 2: Heavy
+  
+  # 주요 관절 포인트 (MediaPipe 기준)
+  key_joints:
+    - "nose"
+    - "left_shoulder"
+    - "right_shoulder"
+    - "left_elbow"
+    - "right_elbow"
+    - "left_wrist"
+    - "right_wrist"
+    - "left_hip"
+    - "right_hip"
+    - "left_knee"
+    - "right_knee"
+    - "left_ankle"
+    - "right_ankle"
+
+# 운동학적 특징 추출
+kinematic_features:
+  # 속도 관련
+  velocity:
+    - "arm_angular_velocity"
+    - "elbow_extension_velocity"
+    - "hip_rotation_velocity"
+    - "stride_velocity"
+  
+  # 각도 관련
+  angles:
+    - "shoulder_abduction"
+    - "elbow_flexion"
+    - "trunk_rotation"
+    - "hip_shoulder_separation"
+    - "knee_flexion"
+  
+  # 타이밍 관련
+  timing:
+    - "wind_up_duration"
+    - "leg_lift_duration"
+    - "stride_duration"
+    - "arm_acceleration_duration"
+    - "release_time"
+  
+  # 거리/위치 관련
+  spatial:
+    - "stride_length"
+    - "release_point_height"
+    - "release_point_distance"
+    - "center_of_mass_trajectory"
+
+# 경기 결과 예측 모델
+prediction:
+  target_variables:
+    - "game_result"  # 승/패/무승부
+    - "innings_pitched"  # 투구 이닝 수
+    - "runs_allowed"  # 실점
+    - "strikeouts"  # 탈삼진
+    - "walks"  # 볼넷
+    - "pitches_thrown"  # 총 투구수
+  
+  models:
+    - "random_forest"
+    - "xgboost"
+    - "lightgbm"
+    - "neural_network"
+  
+  validation:
+    method: "time_series_split"  # 시계열 교차검증
+    n_splits: 5
+    test_size: 0.2
+
+# 학습 설정
+training:
+  batch_size: 16
+  epochs: 100
+  learning_rate: 0.001
+  early_stopping_patience: 10
+  random_seed: 42
+
+# 시각화 설정
+visualization:
+  plot_pose_overlay: true  # 포즈 오버레이 시각화
+  plot_kinematic_graphs: true  # 운동학적 그래프
+  plot_comparison: true  # 경기별 비교 시각화
+  save_format: "png"
+  dpi: 300
+
+# 로깅 설정
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  save_to_file: true
+  log_file: "logs/pitcher_analysis.log"
+
